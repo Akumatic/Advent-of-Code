@@ -22,8 +22,8 @@ Collect stars by solving puzzles. Two puzzles will be made available on each day
 | --- | --- | --- |---| --- |
 | 01 | :white_check_mark: | :white_check_mark: | [Solution](01/code.py) | [Day 01](https://adventofcode.com/2026/day/1) |
 | 02 | :white_check_mark: | :white_check_mark: | [Solution](02/code.py) | [Day 02](https://adventofcode.com/2026/day/2) |
-| 05 |  |  |  | [Day 03](https://adventofcode.com/2026/day/3) |
-| 05 |  |  |  | [Day 04](https://adventofcode.com/2026/day/4) |
+| 03 | :white_check_mark: | :white_check_mark: | [Solution](03/code.py) | [Day 03](https://adventofcode.com/2026/day/3) |
+| 04 | :white_check_mark: | :white_check_mark: | [Solution](04/code.py) | [Day 04](https://adventofcode.com/2026/day/4) |
 | 05 |  |  |  | [Day 05](https://adventofcode.com/2026/day/5) |
 | 06 |  |  |  | [Day 06](https://adventofcode.com/2026/day/6) |
 | 07 |  |  |  | [Day 07](https://adventofcode.com/2026/day/7) |
