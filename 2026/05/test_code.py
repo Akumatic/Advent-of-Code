@@ -21,6 +21,8 @@ def test():
     instructions = read_file("test_input.txt")
     assert part1(instructions) == 4268
     print("Passed Part 1")
+    assert part2(instructions) == 35332647
+    print("Passed Part 2")
 
 if __name__ == "__main__":
     test()
