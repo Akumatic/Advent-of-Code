@@ -34,14 +34,12 @@ def find_unique_squares(found, pos: tuple, coordinates: list, rotation: bool) ->
             continue
 
         checks: tuple = (
-            (pos[0], pos[1]),
-            (x, y), # pos[0] + d_x, pos[1] + d_y
             (pos[0] + d_x - d_y, pos[1] + d_y + d_x),
             (pos[0] - d_y, pos[1] + d_x)
         )
 
         if all(check in coordinates for check in checks):
-            square: tuple = tuple(sorted(checks))
+            square: tuple = tuple(sorted(checks + ((pos[0], pos[1]), (x, y))))
             if square not in found:
                 found.add(square)
 
