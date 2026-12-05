@@ -25,7 +25,7 @@ def exec_instruction(value: int, instruction: str, limit: bool = False) -> int:
         case instruction if instruction.startswith('/'):
             result = value // int(instruction[1:])
         case _:
-            result = int(instruction) if value == 0 else value * 10 + int(instruction)
+            result = value * 10 + int(instruction)
     return value if limit and len(str(result)) > 4 else result
 
 def iterate(instructions: list, values: set[int] = {0}, limit: bool = False) -> set:
