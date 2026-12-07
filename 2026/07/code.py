@@ -3,7 +3,7 @@
 #
 # https://adventofcode.com/2026/day/7
 
-import re
+import re, z3
 from enum import Enum
 
 class InstructionType(Enum):
@@ -11,9 +11,9 @@ class InstructionType(Enum):
     RELATIVE = 2
     BETWEEN = 3
 
-def read_file(filename: str = "input.txt") -> dict:
+def read_file(filename: str = "input.txt") -> tuple[tuple[str, dict]]:
     with open(f"{__file__.rstrip('code.py')}{filename}", "r") as f:
-        return dict(parse_instruction(line.strip()) for line in f.readlines())
+        return tuple(parse_instruction(line.strip()) for line in f.readlines())
 
 def parse_instruction(instruction: str) -> tuple[str, dict]:
     if "is at" in instruction:
@@ -43,32 +43,44 @@ def parse_instruction(instruction: str) -> tuple[str, dict]:
                 }
     return None
 
-def get_location(key: str, instructions: dict, cache: dict) -> tuple[int, int]:
-    if key in cache:
-        return cache[key]
+def get_solver_location(key: str, locations: dict) -> tuple[z3.ArithRef, z3.ArithRef]:
+    if key not in locations:
+        locations[key] = (z3.Real(f"{key}_x"), z3.Real(f"{key}_y"))
+    return locations[key]
 
-    match instructions[key]['type']:
-        case InstructionType.ABSOLUTE:
-            location = (instructions[key]['x'], instructions[key]['y'])
-        case InstructionType.RELATIVE:
-            px, py = get_location(instructions[key]['p'], instructions, cache)
-            location = (px + instructions[key]['dx'], py + instructions[key]['dy'])
-        case InstructionType.BETWEEN:
-            px, py = get_location(instructions[key]['p'], instructions, cache)
-            qx, qy = get_location(instructions[key]['q'], instructions, cache)
-            location = (px + qx) // 2, (py + qy) // 2
+def solve_linear_equations(instructions: tuple, target: str) -> tuple[z3.RatNumRef, z3.RatNumRef]:
+    solver = z3.Solver()
+    locations = dict()
+    for key, instruction in instructions:
+        lx, ly = get_solver_location(key, locations)
+        match instruction['type']:
+            case InstructionType.ABSOLUTE:
+                solver.add(lx == instruction['x'])
+                solver.add(ly == instruction['y'])
+            case InstructionType.RELATIVE:
+                px, py = get_solver_location(instruction['p'], locations)
+                solver.add(lx == px + instruction['dx'])
+                solver.add(ly == py + instruction['dy'])
+            case InstructionType.BETWEEN:
+                px, py = get_solver_location(instruction['p'], locations)
+                qx, qy = get_solver_location(instruction['q'], locations)
+                solver.add(2 * lx == px + qx)
+                solver.add(2 * ly == py + qy)
 
-    cache[key] = location
-    return location
+    if solver.check() == z3.sat:
+        model = solver.model()
+        tx, ty = get_solver_location(target, locations)
+        return model.eval(tx), model.eval(ty)
 
-def part1(instructions: dict, locations: dict = dict()) -> str:
-    x, y = get_location('SHOVEL', instructions, locations)
+def part1(instructions: tuple[tuple[str, dict]]) -> str:
+    x, y = solve_linear_equations(instructions, 'SHOVEL')
     return f"{x},{y}"
 
-def part2(instructions: dict) -> str:
-    pass
+def part2(instructions: tuple[tuple[str, dict]]) -> str:
+    x, y = solve_linear_equations(instructions, 'X')
+    return f"{x},{y}"
 
 if __name__ == "__main__":
-    instructions: dict = read_file()
+    instructions: tuple[tuple[str, dict]] = read_file()
     print(f"Part 1: {part1(instructions)}")
     print(f"Part 2: {part2(instructions)}")
