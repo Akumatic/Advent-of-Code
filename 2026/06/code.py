@@ -85,11 +85,42 @@ def fill_middle(grid: list[list[int]], middles: dict) -> None:
                     middles.pop(m)
                     break
 
+def get_coordinates(grid: list[list[int]], num: int) -> tuple[int, int] | None:
+    size: int = len(grid)
+    for y in range(size):
+        for x in range(size):
+            if num == grid[y][x]:
+                return x, y
+    return None
+
+def find_offset(grid: list[list[int]], num: int, x: int, y: int) -> tuple[int, int]:
+    nx, ny = get_coordinates(grid, num)
+    return x - nx, y - ny
+
+def rotate(grid: list[list[int]], iterations: int = 1):
+    result: list[list[int]] = grid
+    for _ in range(iterations):
+        result = [list(row) for row in zip(*result[::-1])]
+    return result
+
+def mirror(grid: list[list[int]]):
+    return [line[::-1] for line in grid]
+
 def part1(grid: list[list[int]]) -> int:
     return grid[len(grid) // 2][len(grid) // 2]
 
-def part2(grid: list[list[int]]) -> tuple[int, int]:
-    pass
+def part2(
+        grid: list[list[int]],
+        target: int = 2026,
+        checks: tuple[tuple[int]] = ((1,47,30), (2,29,59), (3,56,35))
+    ) -> str:
+    for g in (grid, mirror(grid)):
+        for i in range(4):
+            cur_grid = rotate(g, iterations=i)
+            ox, oy = find_offset(cur_grid, *checks[0])
+            if all(get_coordinates(cur_grid, c[0]) == (c[1] - ox, c[2] - oy) for c in checks):
+                tx, ty = get_coordinates(cur_grid, target)
+                return f"{tx + ox},{ty + oy}"
 
 if __name__ == "__main__":
     mapping: list[str] = read_file()

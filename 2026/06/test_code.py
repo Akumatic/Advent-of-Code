@@ -8,6 +8,8 @@ def test():
     grid: list[list[int]] = assemble_grid(mapping)
     assert part1(grid) == 6
     print("Passed Part 1")
+    assert part2(grid, 7, ((1,11,20), (2,10,22), (3,12,20))) == "12,22"
+    print("Passed Part 2")
 
 if __name__ == "__main__":
     test()

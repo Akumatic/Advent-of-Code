@@ -1,2 +1,2 @@
 Part 1: 1538
-Part 2: None
+Part 2: 43,38
